@@ -15,10 +15,63 @@ export const spheres: readonly Sphere[] = [
   { name: "Red", center: [0, -1, 13], radius: 1, color: [255, 0, 0] },
   { name: "Blue", center: [2, 0, 4], radius: 1, color: [0, 0, 255] },
   { name: "Green", center: [-2, 0, 4], radius: 1, color: [0, 255, 0] },
+  { name: "Floor", center: [0, -5001, 0], radius: 5000, color: [255, 255, 0] },
+];
+
+export type Light =
+  | { type: "ambient"; intensity: number }
+  | { type: "point"; intensity: number; position: Vec3 }
+  | { type: "directional"; intensity: number; direction: Vec3 };
+
+export const lights: readonly Light[] = [
+  { type: "ambient", intensity: 0.2 },
+  { type: "point", intensity: 0.6, position: [2, 1, 0] },
+  { type: "directional", intensity: 0.2, direction: [1, 4, 4] },
 ];
 
 export function dot(a: Vec3, b: Vec3): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function subtract(a: Vec3, b: Vec3): Vec3 {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+function scale(v: Vec3, factor: number): Vec3 {
+  return [v[0] * factor, v[1] * factor, v[2] * factor];
+}
+
+function length(v: Vec3): number {
+  return Math.sqrt(dot(v, v));
+}
+
+// Listing 3-1
+export function computeLighting(
+  point: Vec3,
+  normal: Vec3,
+  sceneLights = lights,
+): number {
+  let intensity = 0;
+  const normalLength = length(normal);
+
+  for (const light of sceneLights) {
+    if (light.type === "ambient") {
+      intensity += light.intensity;
+      continue;
+    }
+
+    const direction =
+      light.type === "point"
+        ? subtract(light.position, point)
+        : light.direction;
+    const alignment = dot(normal, direction);
+    if (alignment > 0) {
+      intensity +=
+        (light.intensity * alignment) / (normalLength * length(direction));
+    }
+  }
+
+  return intensity;
 }
 
 export function pointOnRay(o: Vec3, d: Vec3, t: number): Vec3 {
@@ -41,11 +94,7 @@ export function canvasToViewport(
 
 // Listing 2-5
 export function intersectRaySphere(o: Vec3, d: Vec3, sphere: Sphere) {
-  const co: Vec3 = [
-    o[0] - sphere.center[0],
-    o[1] - sphere.center[1],
-    o[2] - sphere.center[2],
-  ];
+  const co = subtract(o, sphere.center);
   const a = dot(d, d);
   const b = 2 * dot(co, d);
   const c = dot(co, co) - sphere.radius ** 2;
@@ -76,10 +125,17 @@ export function traceRay(
       }
     }
   }
+  if (!closestSphere) {
+    return { t: closestT, sphere: closestSphere, color: background };
+  }
+
+  const point = pointOnRay(o, d, closestT);
+  const outward = subtract(point, closestSphere.center);
+  const normal = scale(outward, 1 / length(outward));
   return {
     t: closestT,
     sphere: closestSphere,
-    color: closestSphere?.color ?? background,
+    color: scale(closestSphere.color, computeLighting(point, normal)),
   };
 }
 
