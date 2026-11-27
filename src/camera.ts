@@ -11,7 +11,11 @@ export const identityRotation: RotationMatrix = [
 
 // R_y(yaw) × R_x(-pitch) × R_z(roll), with angles supplied in degrees.
 // Positive yaw looks right and positive pitch looks up.
-export function cameraRotation(yaw: number, pitch: number, roll: number): RotationMatrix {
+export function cameraRotation(
+  yaw: number,
+  pitch: number,
+  roll: number,
+): RotationMatrix {
   const radians = Math.PI / 180;
   const cy = Math.cos(yaw * radians);
   const sy = Math.sin(yaw * radians);
@@ -28,5 +32,9 @@ export function cameraRotation(yaw: number, pitch: number, roll: number): Rotati
 }
 
 export function rotateDirection(matrix: RotationMatrix, direction: Vec3): Vec3 {
-  return [dot(matrix[0], direction), dot(matrix[1], direction), dot(matrix[2], direction)];
+  return [
+    dot(matrix[0], direction),
+    dot(matrix[1], direction),
+    dot(matrix[2], direction),
+  ];
 }

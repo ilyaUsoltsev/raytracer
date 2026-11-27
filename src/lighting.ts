@@ -31,7 +31,9 @@ export function computeLighting(
     if (alignment > 0) {
       // The point light is at t = 1 along the unnormalized direction.
       const tMax = light.type === "point" ? 1 : Infinity;
-      if (closestIntersection(point, direction, shadowRayMin, tMax, scene).sphere) {
+      if (
+        closestIntersection(point, direction, shadowRayMin, tMax, scene).sphere
+      ) {
         continue;
       }
       intensity +=
@@ -41,7 +43,10 @@ export function computeLighting(
         const reflected = reflectRay(direction, normal);
         const facing = dot(reflected, view);
         if (facing > 0) {
-          const cosine = Math.min(1, facing / (length(reflected) * length(view)));
+          const cosine = Math.min(
+            1,
+            facing / (length(reflected) * length(view)),
+          );
           intensity += light.intensity * cosine ** specular;
         }
       }

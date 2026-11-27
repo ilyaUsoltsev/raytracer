@@ -1,91 +1,146 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Raytraced Scene Editor</title>
-</head>
-<body>
-  <main>
-    <h1>Raytraced scene</h1>
-    <div class="workspace">
-      <div class="preview">
-        <canvas id="scene" width="480" height="480" role="img"
-          aria-label="Raytraced preview of the current scene.">
-          Your browser does not support HTML canvas.
-        </canvas>
-        <div class="actions">
-          <button type="button" id="first-person" aria-describedby="movement-help">Enter first person</button>
-        </div>
-        <p id="movement-help">Mouse to look, WASD to move, Space to rise, C to descend, Esc to exit.</p>
-        <p id="navigation-status" role="status"></p>
-      </div>
-      <section aria-labelledby="editor-title">
-        <h2 id="editor-title">Scene objects</h2>
-        <label for="objects">Sphere</label>
-        <select id="objects"></select>
-        <div class="actions">
-          <button type="button" id="add">Add sphere</button>
-          <button type="button" id="remove">Remove</button>
-        </div>
-        <form id="properties">
-          <fieldset>
-            <legend>Sphere properties</legend>
-            <label>Name <input id="name" type="text" required></label>
-            <div class="coordinates" role="group" aria-label="Center coordinates">
-              <label>Center X <input id="x" type="number" step="any" required></label>
-              <label>Center Y <input id="y" type="number" step="any" required></label>
-              <label>Center Z <input id="z" type="number" step="any" required></label>
-            </div>
-            <label>Radius <input id="radius" type="number" step="any" min="0" required></label>
-            <label>Color <input id="color" type="color"></label>
-            <label>Specular exponent (−1 disables highlights)
-              <input id="specular" type="number" step="1" min="-1" required>
-            </label>
-            <label>Reflectivity (0–1)
-              <input id="reflective" type="number" step="any" min="0" max="1" required>
-            </label>
-          </fieldset>
-        </form>
-        <p id="status" role="status"></p>
-        <h2 id="lights-title">Light sources</h2>
-        <label for="lights">Light</label>
-        <select id="lights"></select>
-        <div class="actions">
-          <button type="button" id="add-light">Add light</button>
-          <button type="button" id="remove-light">Remove light</button>
-        </div>
-        <form id="light-properties">
-          <fieldset>
-            <legend>Light properties</legend>
-            <label>Type
-              <select id="light-type">
-                <option value="ambient">Ambient</option>
-                <option value="point">Point</option>
-                <option value="directional">Directional</option>
-              </select>
-            </label>
-            <label>Intensity <input id="intensity" type="number" step="any" min="0" required></label>
-            <div id="light-vector" class="coordinates" role="group">
-              <label><span></span> <input type="number" step="any" required></label>
-              <label><span></span> <input type="number" step="any" required></label>
-              <label><span></span> <input type="number" step="any" required></label>
-            </div>
-          </fieldset>
-        </form>
-        <p id="light-status" role="status"></p>
-        <fieldset id="camera">
-          <legend>Camera rotation (degrees)</legend>
-          <div class="coordinates">
-            <label>Yaw <input id="yaw" type="number" step="any" value="0" required></label>
-            <label>Pitch <input id="pitch" type="number" step="any" value="0" required></label>
-            <label>Roll <input id="roll" type="number" step="any" value="0" required></label>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Raytraced Scene Editor</title>
+  </head>
+  <body>
+    <main>
+      <h1>Raytraced scene</h1>
+      <div class="workspace">
+        <div class="preview">
+          <canvas
+            id="scene"
+            width="480"
+            height="480"
+            role="img"
+            aria-label="Raytraced preview of the current scene."
+          >
+            Your browser does not support HTML canvas.
+          </canvas>
+          <div class="actions">
+            <button
+              type="button"
+              id="first-person"
+              aria-describedby="movement-help"
+            >
+              Enter first person
+            </button>
           </div>
-        </fieldset>
-        <button type="button" id="reset">Reset scene</button>
-      </section>
-    </div>
-  </main>
-  <script type="module" src="./src/main.ts"></script>
-</body>
+          <p id="movement-help">
+            Mouse to look, WASD to move, Space to rise, C to descend, Esc to
+            exit.
+          </p>
+          <p id="navigation-status" role="status"></p>
+        </div>
+        <section aria-labelledby="editor-title">
+          <h2 id="editor-title">Scene objects</h2>
+          <label for="objects">Sphere</label>
+          <select id="objects"></select>
+          <div class="actions">
+            <button type="button" id="add">Add sphere</button>
+            <button type="button" id="remove">Remove</button>
+          </div>
+          <form id="properties">
+            <fieldset>
+              <legend>Sphere properties</legend>
+              <label>Name <input id="name" type="text" required /></label>
+              <div
+                class="coordinates"
+                role="group"
+                aria-label="Center coordinates"
+              >
+                <label
+                  >Center X <input id="x" type="number" step="any" required
+                /></label>
+                <label
+                  >Center Y <input id="y" type="number" step="any" required
+                /></label>
+                <label
+                  >Center Z <input id="z" type="number" step="any" required
+                /></label>
+              </div>
+              <label
+                >Radius
+                <input id="radius" type="number" step="any" min="0" required
+              /></label>
+              <label>Color <input id="color" type="color" /></label>
+              <label
+                >Specular exponent (−1 disables highlights)
+                <input id="specular" type="number" step="1" min="-1" required />
+              </label>
+              <label
+                >Reflectivity (0–1)
+                <input
+                  id="reflective"
+                  type="number"
+                  step="any"
+                  min="0"
+                  max="1"
+                  required
+                />
+              </label>
+            </fieldset>
+          </form>
+          <p id="status" role="status"></p>
+          <h2 id="lights-title">Light sources</h2>
+          <label for="lights">Light</label>
+          <select id="lights"></select>
+          <div class="actions">
+            <button type="button" id="add-light">Add light</button>
+            <button type="button" id="remove-light">Remove light</button>
+          </div>
+          <form id="light-properties">
+            <fieldset>
+              <legend>Light properties</legend>
+              <label
+                >Type
+                <select id="light-type">
+                  <option value="ambient">Ambient</option>
+                  <option value="point">Point</option>
+                  <option value="directional">Directional</option>
+                </select>
+              </label>
+              <label
+                >Intensity
+                <input id="intensity" type="number" step="any" min="0" required
+              /></label>
+              <div id="light-vector" class="coordinates" role="group">
+                <label
+                  ><span></span> <input type="number" step="any" required
+                /></label>
+                <label
+                  ><span></span> <input type="number" step="any" required
+                /></label>
+                <label
+                  ><span></span> <input type="number" step="any" required
+                /></label>
+              </div>
+            </fieldset>
+          </form>
+          <p id="light-status" role="status"></p>
+          <fieldset id="camera">
+            <legend>Camera rotation (degrees)</legend>
+            <div class="coordinates">
+              <label
+                >Yaw
+                <input id="yaw" type="number" step="any" value="0" required
+              /></label>
+              <label
+                >Pitch
+                <input id="pitch" type="number" step="any" value="0" required
+              /></label>
+              <label
+                >Roll
+                <input id="roll" type="number" step="any" value="0" required
+              /></label>
+            </div>
+          </fieldset>
+          <button type="button" id="reset">Reset scene</button>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
 </html>
