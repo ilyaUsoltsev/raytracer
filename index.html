@@ -9,10 +9,17 @@
   <main>
     <h1>Raytraced scene</h1>
     <div class="workspace">
-      <canvas id="scene" width="480" height="480" role="img"
-        aria-label="Raytraced preview of the current scene.">
-        Your browser does not support HTML canvas.
-      </canvas>
+      <div class="preview">
+        <canvas id="scene" width="480" height="480" role="img"
+          aria-label="Raytraced preview of the current scene.">
+          Your browser does not support HTML canvas.
+        </canvas>
+        <div class="actions">
+          <button type="button" id="first-person" aria-describedby="movement-help">Enter first person</button>
+        </div>
+        <p id="movement-help">Mouse to look, WASD to move, Space to rise, C to descend, Esc to exit.</p>
+        <p id="navigation-status" role="status"></p>
+      </div>
       <section aria-labelledby="editor-title">
         <h2 id="editor-title">Scene objects</h2>
         <label for="objects">Sphere</label>

@@ -105,6 +105,7 @@ export function render(
   scene = spheres,
   sceneLights = lights,
   rotation: RotationMatrix = identityRotation,
+  cameraPosition: Vec3 = origin,
 ) {
   for (let row = 0; row < image.height; row++) {
     for (let column = 0; column < image.width; column++) {
@@ -114,7 +115,7 @@ export function render(
         canvasToViewport(x, y, image.width, image.height),
       );
       const { color } = traceRay(
-        origin,
+        cameraPosition,
         direction,
         1,
         Infinity,

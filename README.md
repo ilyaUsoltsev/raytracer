@@ -18,3 +18,5 @@ Scene data lives in [`scene.ts`](src/scene.ts), shared types in [`types.ts`](src
 | 4-3 | [`computeLighting`](src/lighting.ts) adds ambient light and diffuse illumination from unblocked lights. |
 
 The camera controls set yaw, pitch, and roll in degrees. The renderer applies the resulting rotation matrix to each viewport direction before tracing it from the camera origin. **Reset scene** restores the default orientation.
+
+Choose **Enter first person** to capture the mouse. Use WASD to move relative to the camera heading, Space to rise, and C to descend. Esc releases the mouse. The canvas renders at reduced resolution during navigation and returns to full resolution on exit. **Reset scene** returns the camera to the origin.
