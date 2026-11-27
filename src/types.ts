@@ -6,6 +6,8 @@ export interface Sphere {
   center: Vec3;
   radius: number;
   color: Color;
+  specular?: number;
+  reflective?: number;
 }
 
 export type Light =

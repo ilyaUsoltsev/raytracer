@@ -1,6 +1,6 @@
 # Three Raytraced Spheres
 
-A TypeScript raytracer with diffuse shading and hard shadows. A large yellow sphere forms the floor beneath the three colored spheres.
+A TypeScript raytracer with diffuse shading, specular highlights, hard shadows, and up to three reflection bounces. A large yellow sphere forms the floor beneath the three colored spheres.
 
 Run `npm install` and `npm run dev`, then open the URL Vite prints. Run `npm run build` to type-check and build the site into `dist/`.
 
@@ -14,5 +14,5 @@ Scene data lives in [`scene.ts`](src/scene.ts), shared types in [`types.ts`](src
 | 2-3 | [`canvasToViewport`](src/raytracer.ts) maps centered canvas coordinates to the projection plane. |
 | 2-5 | [`intersectRaySphere`](src/intersections.ts) solves the ray–sphere intersection quadratic. |
 | 4-1 | [`closestIntersection`](src/intersections.ts) finds the nearest hit for camera rays and shadow rays. |
-| 4-2 | [`traceRay`](src/raytracer.ts) computes the hit normal and shades the surface. A miss returns the background color. |
+| 4-4 | [`traceRay`](src/raytracer.ts) shades the hit and blends in the recursively traced reflection. A miss returns the background color. |
 | 4-3 | [`computeLighting`](src/lighting.ts) adds ambient light and diffuse illumination from unblocked lights. |

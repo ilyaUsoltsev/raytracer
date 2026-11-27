@@ -1,16 +1,18 @@
 import { closestIntersection } from "./intersections";
 import { lights, spheres } from "./scene";
 import type { Vec3 } from "./types";
-import { dot, length, subtract } from "./vector";
+import { dot, length, reflectRay, subtract } from "./vector";
 
 const shadowRayMin = 0.001;
 
-// Listing 4-3, diffuse lighting with shadows
+// Listing 4-3, diffuse and specular lighting with shadows
 export function computeLighting(
   point: Vec3,
   normal: Vec3,
   sceneLights = lights,
   scene = spheres,
+  view?: Vec3,
+  specular = -1,
 ): number {
   let intensity = 0;
   const normalLength = length(normal);
@@ -34,6 +36,15 @@ export function computeLighting(
       }
       intensity +=
         (light.intensity * alignment) / (normalLength * length(direction));
+
+      if (view && specular >= 0) {
+        const reflected = reflectRay(direction, normal);
+        const facing = dot(reflected, view);
+        if (facing > 0) {
+          const cosine = Math.min(1, facing / (length(reflected) * length(view)));
+          intensity += light.intensity * cosine ** specular;
+        }
+      }
     }
   }
 

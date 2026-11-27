@@ -1,14 +1,14 @@
 import { closestIntersection } from "./intersections";
 import { computeLighting } from "./lighting";
 import { background, lights, origin, spheres, viewport } from "./scene";
-import type { Color, Vec3 } from "./types";
-import { length, pointOnRay, scale, subtract } from "./vector";
+import type { Color, Sphere, Vec3 } from "./types";
+import { add, length, pointOnRay, reflectRay, scale, subtract } from "./vector";
 
 export { closestIntersection, intersectRaySphere } from "./intersections";
 export { computeLighting } from "./lighting";
 export { background, lights, origin, spheres, viewport } from "./scene";
 export type { Color, Light, Sphere, Vec3 } from "./types";
-export { dot, pointOnRay } from "./vector";
+export { dot, pointOnRay, reflectRay } from "./vector";
 
 // Listing 2-3
 export function canvasToViewport(
@@ -24,14 +24,19 @@ export function canvasToViewport(
   ];
 }
 
-// Listing 4-2
+const reflectionDepth = 2;
+const reflectionRayMin = 0.001;
+
+// Listing 4-4
 export function traceRay(
   o: Vec3,
   d: Vec3,
   tMin: number,
   tMax: number,
   scene = spheres,
-) {
+  sceneLights = lights,
+  depth = reflectionDepth,
+): { t: number; sphere: Sphere | undefined; color: Color } {
   const hit = closestIntersection(o, d, tMin, tMax, scene);
   if (!hit.sphere) {
     return { ...hit, color: background };
@@ -40,9 +45,36 @@ export function traceRay(
   const point = pointOnRay(o, d, hit.t);
   const outward = subtract(point, hit.sphere.center);
   const normal = scale(outward, 1 / length(outward));
+  const view = scale(d, -1);
+  const intensity = computeLighting(
+    point,
+    normal,
+    sceneLights,
+    scene,
+    view,
+    hit.sphere.specular,
+  );
+  const localColor = scale(hit.sphere.color, intensity);
+  const reflective = hit.sphere.reflective ?? 0;
+  if (depth <= 0 || reflective <= 0) {
+    return { ...hit, color: localColor };
+  }
+
+  const reflected = traceRay(
+    point,
+    reflectRay(view, normal),
+    reflectionRayMin,
+    Infinity,
+    scene,
+    sceneLights,
+    depth - 1,
+  );
   return {
     ...hit,
-    color: scale(hit.sphere.color, computeLighting(point, normal, lights, scene)),
+    color: add(
+      scale(localColor, 1 - reflective),
+      scale(reflected.color, reflective),
+    ),
   };
 }
 
@@ -66,12 +98,24 @@ export function centeredPixel(
 }
 
 // Listings 2-1 and 2-2
-export function render(image: ImageData) {
+export function render(
+  image: ImageData,
+  scene = spheres,
+  sceneLights = lights,
+) {
   for (let row = 0; row < image.height; row++) {
     for (let column = 0; column < image.width; column++) {
       const [x, y] = centeredPixel(column, row, image.width, image.height);
       const direction = canvasToViewport(x, y, image.width, image.height);
-      const { color } = traceRay(origin, direction, 1, Infinity);
+      const { color } = traceRay(
+        origin,
+        direction,
+        1,
+        Infinity,
+        scene,
+        sceneLights,
+        reflectionDepth,
+      );
       putPixel(image, column, row, color);
     }
   }
