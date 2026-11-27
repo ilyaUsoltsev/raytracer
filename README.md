@@ -20,3 +20,5 @@ Scene data lives in [`scene.ts`](src/scene.ts), shared types in [`types.ts`](src
 The camera controls set yaw, pitch, and roll in degrees. The renderer applies the resulting rotation matrix to each viewport direction before tracing it from the camera origin. **Reset scene** restores the default orientation.
 
 Choose **Enter first person** to capture the mouse. Use WASD to move relative to the camera heading, Space to rise, and C to descend. Esc releases the mouse. The canvas renders at reduced resolution during navigation and returns to full resolution on exit. **Reset scene** returns the camera to the origin.
+
+Rendering runs in a reusable Web Worker pool. Each worker traces a horizontal strip using the full frame’s viewport coordinates and transfers its pixel buffer back for assembly. While a frame is in flight, edits and movement are combined into the next frame. Browsers that cannot start the worker pool use the same renderer on the main thread.

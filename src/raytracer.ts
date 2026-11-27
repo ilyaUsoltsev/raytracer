@@ -107,12 +107,24 @@ export function render(
   rotation: RotationMatrix = identityRotation,
   cameraPosition: Vec3 = origin,
 ) {
+  renderRows(image, 0, image.height, scene, sceneLights, rotation, cameraPosition);
+}
+
+export function renderRows(
+  image: ImageData,
+  firstRow: number,
+  frameHeight: number,
+  scene = spheres,
+  sceneLights = lights,
+  rotation: RotationMatrix = identityRotation,
+  cameraPosition: Vec3 = origin,
+) {
   for (let row = 0; row < image.height; row++) {
     for (let column = 0; column < image.width; column++) {
-      const [x, y] = centeredPixel(column, row, image.width, image.height);
+      const [x, y] = centeredPixel(column, firstRow + row, image.width, frameHeight);
       const direction = rotateDirection(
         rotation,
-        canvasToViewport(x, y, image.width, image.height),
+        canvasToViewport(x, y, image.width, frameHeight),
       );
       const { color } = traceRay(
         cameraPosition,

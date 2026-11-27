@@ -1,7 +1,7 @@
 import "./style.css";
 import { cameraRotation, identityRotation } from "./camera";
 import { enableFirstPerson, moveCamera } from "./first-person";
-import { render } from "./raytracer";
+import { createWorkerRenderer } from "./worker-renderer";
 import { lights, origin, spheres } from "./scene";
 import type { Color, Light, Sphere, Vec3 } from "./types";
 
@@ -12,7 +12,7 @@ if (!context) throw new Error("A 2D canvas is required to render the scene.");
 const fullWidth = canvas.width;
 const fullHeight = canvas.height;
 const fullImage = context.createImageData(fullWidth, fullHeight);
-const navigationImage = context.createImageData(fullWidth / 2, fullHeight / 2);
+const navigationImage = context.createImageData(fullWidth * 2, fullHeight * 2);
 let image = fullImage;
 const objects = document.querySelector<HTMLSelectElement>("#objects")!;
 const add = document.querySelector<HTMLButtonElement>("#add")!;
@@ -42,14 +42,30 @@ let pitchAngle = 0;
 let rollAngle = 0;
 let scene = [...spheres];
 let sceneLights = [...lights];
-let frame: number | undefined;
+const renderFrame = createWorkerRenderer();
+let busy = false;
+let redraw = false;
 
 function draw() {
-  if (frame !== undefined) return;
-  frame = requestAnimationFrame(() => {
-    frame = undefined;
-    render(image, scene, sceneLights, rotation, position);
-    context!.putImageData(image, 0, 0);
+  redraw = true;
+  if (busy) return;
+  busy = true;
+  requestAnimationFrame(async () => {
+    redraw = false;
+    const target = image;
+    try {
+      await renderFrame(target, {
+        scene,
+        lights: sceneLights,
+        rotation,
+        position,
+      });
+      // Keep showing completed frames during movement, but skip obsolete resolutions.
+      if (target === image) context!.putImageData(target, 0, 0);
+    } finally {
+      busy = false;
+      if (redraw) draw();
+    }
   });
 }
 
