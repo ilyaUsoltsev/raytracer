@@ -5,16 +5,23 @@ const movementKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyC"]);
 const speed = 3;
 const sensitivity = 0.15;
 
-export function moveCamera(position: Vec3, yaw: number, movement: Vec3, seconds: number): Vec3 {
+export function moveCamera(
+  position: Vec3,
+  yaw: number,
+  movement: Vec3,
+  seconds: number,
+): Vec3 {
   const [right, up, forward] = movement;
-  const angle = yaw * Math.PI / 180;
+  const angle = (yaw * Math.PI) / 180;
   const direction: Vec3 = [
     right * Math.cos(angle) + forward * Math.sin(angle),
     up,
     forward * Math.cos(angle) - right * Math.sin(angle),
   ];
   const magnitude = length(direction);
-  return magnitude > 0 ? add(position, scale(direction, speed * seconds / magnitude)) : position;
+  return magnitude > 0
+    ? add(position, scale(direction, (speed * seconds) / magnitude))
+    : position;
 }
 
 export function enableFirstPerson(
@@ -41,12 +48,16 @@ export function enableFirstPerson(
     lastTime = time;
     const axis = (positive: string, negative: string) =>
       Number(keys.has(positive)) - Number(keys.has(negative));
-    onMove([axis("KeyD", "KeyA"), axis("Space", "KeyC"), axis("KeyW", "KeyS")], seconds);
+    onMove(
+      [axis("KeyD", "KeyA"), axis("Space", "KeyC"), axis("KeyW", "KeyS")],
+      seconds,
+    );
     frame = requestAnimationFrame(move);
   }
 
   function lockFailed() {
-    status.textContent = "Mouse capture is unavailable in this browser or window.";
+    status.textContent =
+      "Mouse capture is unavailable in this browser or window.";
   }
 
   button.addEventListener("click", async () => {
@@ -68,16 +79,17 @@ export function enableFirstPerson(
     status.textContent = "";
     onLock(active);
   });
-  document.addEventListener("mousemove", event => {
-    if (locked()) onLook(event.movementX * sensitivity, -event.movementY * sensitivity);
+  document.addEventListener("mousemove", (event) => {
+    if (locked())
+      onLook(event.movementX * sensitivity, -event.movementY * sensitivity);
   });
-  document.addEventListener("keydown", event => {
+  document.addEventListener("keydown", (event) => {
     if (!locked() || !movementKeys.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
     if (frame === undefined) frame = requestAnimationFrame(move);
   });
-  document.addEventListener("keyup", event => {
+  document.addEventListener("keyup", (event) => {
     keys.delete(event.code);
     if (keys.size === 0) clearMovement();
   });

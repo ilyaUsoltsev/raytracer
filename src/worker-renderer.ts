@@ -19,7 +19,10 @@ export interface StripJob extends RenderState {
 // One frame at a time. Each worker has at most one outstanding strip.
 export function createWorkerRenderer() {
   const workers: Worker[] = [];
-  const count = Math.min(8, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+  const count = Math.min(
+    8,
+    Math.max(1, (navigator.hardwareConcurrency || 2) - 1),
+  );
 
   function stopWorkers() {
     for (const worker of workers) worker.terminate();
@@ -28,7 +31,11 @@ export function createWorkerRenderer() {
 
   try {
     for (let i = 0; i < count; i++) {
-      workers.push(new Worker(new URL("./render-worker.ts", import.meta.url), { type: "module" }));
+      workers.push(
+        new Worker(new URL("./render-worker.ts", import.meta.url), {
+          type: "module",
+        }),
+      );
     }
   } catch {
     stopWorkers();
@@ -40,17 +47,28 @@ export function createWorkerRenderer() {
 
     if (stripCount > 0) {
       try {
-        const strips = await Promise.all(workers.slice(0, stripCount).map((worker, index) => {
-          const firstRow = Math.floor(index * height / stripCount);
-          const lastRow = Math.floor((index + 1) * height / stripCount);
-          const job: StripJob = { ...state, width, height, firstRow, lastRow };
-          return new Promise<{ firstRow: number; pixels: ArrayBuffer }>((resolve, reject) => {
-            worker.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => resolve({ firstRow, pixels: data });
-            worker.onerror = reject;
-            worker.onmessageerror = reject;
-            worker.postMessage(job);
-          });
-        }));
+        const strips = await Promise.all(
+          workers.slice(0, stripCount).map((worker, index) => {
+            const firstRow = Math.floor((index * height) / stripCount);
+            const lastRow = Math.floor(((index + 1) * height) / stripCount);
+            const job: StripJob = {
+              ...state,
+              width,
+              height,
+              firstRow,
+              lastRow,
+            };
+            return new Promise<{ firstRow: number; pixels: ArrayBuffer }>(
+              (resolve, reject) => {
+                worker.onmessage = ({ data }: MessageEvent<ArrayBuffer>) =>
+                  resolve({ firstRow, pixels: data });
+                worker.onerror = reject;
+                worker.onmessageerror = reject;
+                worker.postMessage(job);
+              },
+            );
+          }),
+        );
         for (const { firstRow, pixels } of strips) {
           image.data.set(new Uint8ClampedArray(pixels), firstRow * width * 4);
         }
