@@ -67,6 +67,14 @@
           </fieldset>
         </form>
         <p id="light-status" role="status"></p>
+        <fieldset id="camera">
+          <legend>Camera rotation (degrees)</legend>
+          <div class="coordinates">
+            <label>Yaw <input id="yaw" type="number" step="any" value="0" required></label>
+            <label>Pitch <input id="pitch" type="number" step="any" value="0" required></label>
+            <label>Roll <input id="roll" type="number" step="any" value="0" required></label>
+          </div>
+        </fieldset>
         <button type="button" id="reset">Reset scene</button>
       </section>
     </div>

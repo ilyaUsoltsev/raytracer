@@ -1,4 +1,5 @@
 import './style.css'
+import { cameraRotation, identityRotation } from './camera'
 import { render } from './raytracer'
 import { lights, spheres } from './scene'
 import type { Color, Light, Sphere, Vec3 } from './types'
@@ -24,6 +25,12 @@ const specular = form.querySelector<HTMLInputElement>('#specular')!
 const reflective = form.querySelector<HTMLInputElement>('#reflective')!
 const status = document.querySelector<HTMLElement>('#status')!
 
+const camera = document.querySelector<HTMLFieldSetElement>('#camera')!
+const yaw = camera.querySelector<HTMLInputElement>('#yaw')!
+const pitch = camera.querySelector<HTMLInputElement>('#pitch')!
+const roll = camera.querySelector<HTMLInputElement>('#roll')!
+
+let rotation = identityRotation
 let scene = [...spheres]
 let sceneLights = [...lights]
 let frame: number | undefined
@@ -32,7 +39,7 @@ function draw() {
   if (frame !== undefined) return
   frame = requestAnimationFrame(() => {
     frame = undefined
-    render(image, scene, sceneLights)
+    render(image, scene, sceneLights, rotation)
     context!.putImageData(image, 0, 0)
   })
 }
@@ -217,7 +224,15 @@ removeLight.addEventListener('click', () => {
   refreshLights(Math.min(index, sceneLights.length - 1))
 })
 
+camera.addEventListener('input', () => {
+  if (camera.querySelector('input:invalid')) return
+  rotation = cameraRotation(yaw.valueAsNumber, pitch.valueAsNumber, roll.valueAsNumber)
+  draw()
+})
+
 reset.addEventListener('click', () => {
+  yaw.value = pitch.value = roll.value = '0'
+  rotation = identityRotation
   scene = [...spheres]
   sceneLights = [...lights]
   nextNumber = 1

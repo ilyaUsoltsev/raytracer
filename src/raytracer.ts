@@ -1,3 +1,5 @@
+import { identityRotation, rotateDirection } from "./camera";
+import type { RotationMatrix } from "./camera";
 import { closestIntersection } from "./intersections";
 import { computeLighting } from "./lighting";
 import { background, lights, origin, spheres, viewport } from "./scene";
@@ -102,11 +104,15 @@ export function render(
   image: ImageData,
   scene = spheres,
   sceneLights = lights,
+  rotation: RotationMatrix = identityRotation,
 ) {
   for (let row = 0; row < image.height; row++) {
     for (let column = 0; column < image.width; column++) {
       const [x, y] = centeredPixel(column, row, image.width, image.height);
-      const direction = canvasToViewport(x, y, image.width, image.height);
+      const direction = rotateDirection(
+        rotation,
+        canvasToViewport(x, y, image.width, image.height),
+      );
       const { color } = traceRay(
         origin,
         direction,

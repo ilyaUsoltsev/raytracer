@@ -16,3 +16,5 @@ Scene data lives in [`scene.ts`](src/scene.ts), shared types in [`types.ts`](src
 | 4-1 | [`closestIntersection`](src/intersections.ts) finds the nearest hit for camera rays and shadow rays. |
 | 4-4 | [`traceRay`](src/raytracer.ts) shades the hit and blends in the recursively traced reflection. A miss returns the background color. |
 | 4-3 | [`computeLighting`](src/lighting.ts) adds ambient light and diffuse illumination from unblocked lights. |
+
+The camera controls set yaw, pitch, and roll in degrees. The renderer applies the resulting rotation matrix to each viewport direction before tracing it from the camera origin. **Reset scene** restores the default orientation.

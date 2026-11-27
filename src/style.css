@@ -30,3 +30,4 @@ fieldset { display: grid; gap: 10px; min-width: 0; border: 1px solid #d1d9e4; bo
 #lights-title { margin-top: 24px; }
 #light-status { margin: 8px 0; font-size: 14px; }
 .coordinates[hidden] { display: none; }
+#camera { margin: 16px 0; }
